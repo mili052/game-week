@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>游戏产品监控周报</title>
+    <base href="./" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      // Tailwind 轻量主题配置（贴近截图风格）
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              bg: "#F6F7FB",
+              card: "#FFFFFF",
+              line: "rgba(15, 23, 42, 0.08)",
+              text: "#0F172A",
+              subtext: "rgba(15, 23, 42, 0.6)",
+              brand: "#4F46E5",
+              brand2: "#7C3AED",
+              orange: "#F97316",
+              blue: "#3B82F6",
+              red: "#EF4444",
+              amber: "#F59E0B",
+              green: "#10B981",
+            },
+            boxShadow: {
+              soft: "0 10px 25px rgba(15, 23, 42, 0.06)",
+            },
+          },
+        },
+      };
+    </script>
+    <style>
+      body {
+        font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial,
+          "Apple Color Emoji", "Segoe UI Emoji";
+      }
+      .scrollbar-thin::-webkit-scrollbar {
+        width: 8px;
+      }
+      .scrollbar-thin::-webkit-scrollbar-thumb {
+        background: rgba(15, 23, 42, 0.12);
+        border-radius: 999px;
+      }
+      .scrollbar-thin::-webkit-scrollbar-track {
+        background: transparent;
+      }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
+  </head>
+  <body class="bg-bg text-text">
+    <div class="min-h-screen">
+      <!-- 顶部栏 -->
+      <header class="sticky top-0 z-10 border-b border-line bg-white/80 backdrop-blur">
+        <div class="mx-auto max-w-7xl px-6 py-4 flex items-center justify-between gap-4">
+          <div class="flex items-center gap-3">
+            <div class="h-9 w-9 rounded-xl bg-gradient-to-br from-brand to-brand2 shadow-soft"></div>
+            <div class="leading-tight">
+              <div class="text-sm font-semibold text-subtext">游戏产品监控周报</div>
+              <div class="text-lg font-bold">
+                <span id="pageTitle">—</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-3">
+            <div class="text-xs text-subtext hidden sm:block">选择周报</div>
+            <select
+              id="weekSelect"
+              class="h-10 rounded-xl border border-line bg-white px-3 text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-brand/30"
+            ></select>
+          </div>
+        </div>
+      </header>
+
+      <!-- 主体 -->
+      <main class="mx-auto max-w-7xl px-6 py-6">
+        <div class="grid grid-cols-12 gap-6">
+          <!-- 左侧主区 -->
+          <section class="col-span-12 lg:col-span-8 space-y-6">
+            <!-- 顶部指标卡 -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+              <div class="rounded-2xl bg-card border border-line shadow-soft p-4">
+                <div class="text-xs text-subtext">本周筛选总数</div>
+                <div class="mt-2 flex items-end gap-2">
+                  <div id="kpiTotal" class="text-3xl font-extrabold">—</div>
+                  <div class="text-xs text-subtext mb-1">款</div>
+                </div>
+              </div>
+              <div class="rounded-2xl bg-card border border-line shadow-soft p-4">
+                <div class="flex items-center justify-between">
+                  <div class="text-xs text-subtext">头部</div>
+                  <span class="text-xs rounded-full bg-red/10 text-red px-2 py-0.5">高关注</span>
+                </div>
+                <div class="mt-2 flex items-end gap-2">
+                  <div id="kpiHead" class="text-3xl font-extrabold text-red">—</div>
+                  <div class="text-xs text-subtext mb-1">款</div>
+                </div>
+              </div>
+              <div class="rounded-2xl bg-card border border-line shadow-soft p-4">
+                <div class="flex items-center justify-between">
+                  <div class="text-xs text-subtext">常规</div>
+                  <span class="text-xs rounded-full bg-amber/10 text-amber px-2 py-0.5">跟进</span>
+                </div>
+                <div class="mt-2 flex items-end gap-2">
+                  <div id="kpiRegular" class="text-3xl font-extrabold text-amber">—</div>
+                  <div class="text-xs text-subtext mb-1">款</div>
+                </div>
+              </div>
+              <div class="rounded-2xl bg-card border border-line shadow-soft p-4">
+                <div class="flex items-center justify-between">
+                  <div class="text-xs text-subtext">参考</div>
+                  <span class="text-xs rounded-full bg-blue/10 text-blue px-2 py-0.5">观察</span>
+                </div>
+                <div class="mt-2 flex items-end gap-2">
+                  <div id="kpiRef" class="text-3xl font-extrabold text-blue">—</div>
+                  <div class="text-xs text-subtext mb-1">款</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 图表区 -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="rounded-2xl bg-card border border-line shadow-soft p-4">
+                <div class="flex items-center justify-between">
+                  <div class="text-sm font-semibold">本周信息总分布</div>
+                  <div class="text-xs text-subtext">占比</div>
+                </div>
+                <div id="chartDonut" class="mt-2 h-64"></div>
+              </div>
+              <div class="rounded-2xl bg-card border border-line shadow-soft p-4">
+                <div class="flex items-center justify-between">
+                  <div class="text-sm font-semibold">各渠道监控数量</div>
+                  <div class="text-xs text-subtext">分布</div>
+                </div>
+                <div id="chartBar" class="mt-2 h-64"></div>
+              </div>
+            </div>
+
+            <!-- 头部焦点 -->
+            <div class="rounded-2xl bg-card border border-line shadow-soft p-4">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <div class="h-8 w-8 rounded-xl bg-red/10 flex items-center justify-center">
+                    <div class="h-3 w-3 rounded bg-red"></div>
+                  </div>
+                  <div class="text-sm font-semibold">本周头部焦点</div>
+                </div>
+                <div class="text-xs text-subtext">自动从文本中提取（可微调规则）</div>
+              </div>
+
+              <div id="focusGrid" class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+            </div>
+
+            <!-- 具体产品介绍 -->
+            <div class="py-2">
+              <div class="flex items-center gap-3">
+                <div class="h-px flex-1 border-t border-dashed border-line"></div>
+                <div
+                  class="px-4 py-2 rounded-full border border-line bg-white text-sm font-semibold text-subtext"
+                >
+                  具体产品介绍
+                </div>
+                <div class="h-px flex-1 border-t border-dashed border-line"></div>
+              </div>
+            </div>
+
+            <!-- 国内-APP -->
+            <div class="rounded-2xl bg-card border border-line shadow-soft p-4">
+              <div class="flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                  <div class="h-10 w-1 rounded-full bg-brand"></div>
+                  <div class="flex items-center gap-3">
+                    <div class="text-sm font-bold">国内-APP</div>
+                    <div
+                      class="text-xs px-2 py-0.5 rounded-full bg-black/5 border border-line"
+                      id="appCount"
+                    >
+                      —
+                    </div>
+                  </div>
+                </div>
+                <div class="flex items-center gap-2 text-xs">
+                  <span class="px-2 py-1 rounded-xl bg-red/10 text-red border border-line"
+                    >头部 <b id="appHead">—</b></span
+                  >
+                  <span class="px-2 py-1 rounded-xl bg-amber/10 text-amber border border-line"
+                    >常规 <b id="appRegular">—</b></span
+                  >
+                  <span class="px-2 py-1 rounded-xl bg-blue/10 text-blue border border-line"
+                    >参考 <b id="appRef">—</b></span
+                  >
+                </div>
+              </div>
+
+              <div class="mt-4 overflow-auto">
+                <table class="min-w-[920px] w-full text-left text-sm">
+                  <thead class="text-xs text-subtext">
+                    <tr class="border-b border-line">
+                      <th class="py-3 pr-3 w-[88px]">评级</th>
+                      <th class="py-3 pr-3 w-[260px]">游戏名称</th>
+                      <th class="py-3 pr-3 w-[90px]">状态</th>
+                      <th class="py-3 pr-3 w-[180px]">类型/题材</th>
+                      <th class="py-3 pr-3 w-[180px]">厂商信息</th>
+                      <th class="py-3 pr-3">推荐理由</th>
+                    </tr>
+                  </thead>
+                  <tbody id="appTable"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- 国内-小程序 -->
+            <div class="rounded-2xl bg-card border border-line shadow-soft p-4">
+              <div class="flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                  <div class="h-10 w-1 rounded-full bg-brand2"></div>
+                  <div class="flex items-center gap-3">
+                    <div class="text-sm font-bold">国内-小程序</div>
+                    <div
+                      class="text-xs px-2 py-0.5 rounded-full bg-black/5 border border-line"
+                      id="miniCount"
+                    >
+                      —
+                    </div>
+                  </div>
+                </div>
+                <div class="flex items-center gap-2 text-xs">
+                  <span class="px-2 py-1 rounded-xl bg-red/10 text-red border border-line"
+                    >头部 <b id="miniHead">—</b></span
+                  >
+                  <span class="px-2 py-1 rounded-xl bg-amber/10 text-amber border border-line"
+                    >常规 <b id="miniRegular">—</b></span
+                  >
+                  <span class="px-2 py-1 rounded-xl bg-blue/10 text-blue border border-line"
+                    >参考 <b id="miniRef">—</b></span
+                  >
+                </div>
+              </div>
+
+              <div class="mt-4 overflow-auto">
+                <table class="min-w-[920px] w-full text-left text-sm">
+                  <thead class="text-xs text-subtext">
+                    <tr class="border-b border-line">
+                      <th class="py-3 pr-3 w-[88px]">评级</th>
+                      <th class="py-3 pr-3 w-[260px]">游戏名称</th>
+                      <th class="py-3 pr-3 w-[90px]">状态</th>
+                      <th class="py-3 pr-3 w-[180px]">类型/题材</th>
+                      <th class="py-3 pr-3 w-[180px]">厂商信息</th>
+                      <th class="py-3 pr-3">推荐理由</th>
+                    </tr>
+                  </thead>
+                  <tbody id="miniTable"></tbody>
+                </table>
+              </div>
+
+              <div class="mt-3 text-xs text-subtext">
+                封面图入口：把图片放进仓库（例如 <code class="px-1 rounded bg-black/5">data/images/</code>
+                ）后，在 <code class="px-1 rounded bg-black/5">data/image-map.json</code> 里复制粘贴路径即可。
+              </div>
+            </div>
+          </section>
+
+          <!-- 右侧栏 -->
+          <aside class="col-span-12 lg:col-span-4 space-y-6">
+            <div class="rounded-2xl bg-card border border-line shadow-soft p-4">
+              <div class="flex items-center justify-between">
+                <div class="text-sm font-semibold">市场风向标</div>
+                <div class="text-xs text-subtext" id="windHint">—</div>
+              </div>
+
+              <div class="mt-3 flex gap-2">
+                <button
+                  id="tabRank"
+                  class="flex-1 h-10 rounded-xl text-sm font-semibold border border-line bg-brand text-white shadow-sm"
+                >
+                  榜单动态
+                </button>
+                <button
+                  id="tabTrend"
+                  class="flex-1 h-10 rounded-xl text-sm font-semibold border border-line bg-white text-text shadow-sm"
+                >
+                  趋势动态
+                </button>
+              </div>
+
+              <div
+                id="windList"
+                class="mt-4 space-y-3 max-h-[520px] overflow-auto pr-1 scrollbar-thin"
+              ></div>
+            </div>
+          </aside>
+        </div>
+
+        <div class="mt-10 text-center text-xs text-subtext">
+          提示：你以后只要把每周的 txt 放进 <code class="px-1 rounded bg-black/5">data/</code> 并提交到 GitHub，
+          网页会自动更新。
+        </div>
+      </main>
+    </div>
+
+    <script type="module" src="./assets/app.js"></script>
+  </body>
+</html>

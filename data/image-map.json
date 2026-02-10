@@ -1,0 +1,12 @@
+{
+  "_说明": [
+    "把图片文件上传到仓库里（推荐放在 data/images/ 目录）。",
+    "然后在下面按“游戏名: 图片路径/URL”的方式复制粘贴即可。",
+    "支持相对路径（例如 data/images/chongshengriji.png）或 https 图片直链。",
+    "示例：",
+    "  \"重生日记\": \"data/images/chongshengriji.png\""
+  ],
+  "重生日记": "",
+  "爪爪大乱斗": ""
+}
+
